@@ -1,8 +1,6 @@
 
-export default function page() {
-    return (
-        <div>
-            Commercial property page
-        </div>
-    )
+import { permanentRedirect } from "next/navigation";
+
+export default function Page() {
+    permanentRedirect("/search?category=commercial");
 }

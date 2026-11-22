@@ -17,15 +17,11 @@ const STATIC_ROUTES: Array<{
 }> = [
   { path: "", changeFrequency: "daily", priority: 1 },
   { path: "/search", changeFrequency: "daily", priority: 0.9 },
-  { path: "/property/residential", changeFrequency: "daily", priority: 0.8 },
-  { path: "/property/commercial", changeFrequency: "daily", priority: 0.8 },
-  { path: "/property/industrial", changeFrequency: "daily", priority: 0.8 },
-  { path: "/realtors/agencies", changeFrequency: "weekly", priority: 0.6 },
-  { path: "/realtors/agents", changeFrequency: "weekly", priority: 0.6 },
-  { path: "/blog", changeFrequency: "weekly", priority: 0.7 },
+  { path: "/search?category=residential", changeFrequency: "daily", priority: 0.8 },
+  { path: "/search?category=commercial", changeFrequency: "daily", priority: 0.8 },
+  { path: "/search?category=industrial", changeFrequency: "daily", priority: 0.8 },
   { path: "/company/about-us", changeFrequency: "monthly", priority: 0.5 },
   { path: "/company/contact-us", changeFrequency: "monthly", priority: 0.5 },
-  { path: "/company/faqs", changeFrequency: "monthly", priority: 0.5 },
   { path: "/privacy-policy", changeFrequency: "yearly", priority: 0.3 },
   { path: "/terms-of-service", changeFrequency: "yearly", priority: 0.3 },
 ];

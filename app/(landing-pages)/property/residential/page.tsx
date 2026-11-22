@@ -1,7 +1,5 @@
-export default function page() {
-    return (
-        <div className="h-screen">
-            Residential property page
-        </div>
-    )
+import { permanentRedirect } from "next/navigation";
+
+export default function Page() {
+    permanentRedirect("/search?category=residential");
 }
