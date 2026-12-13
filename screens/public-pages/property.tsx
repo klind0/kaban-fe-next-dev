@@ -170,10 +170,10 @@ export default function IndividualProperty({
             </div>
           </div>
 
-          {listing && <PropertyDetails listing={listing} />}
           <div className="lg:hidden mt-8 px-4 md:px-0">
             <DisclaimerCard />
           </div>
+          {listing && <PropertyDetails listing={listing} />}
 
           {listing && <PropertyMediaTabs listing={listing} />}
         </div>

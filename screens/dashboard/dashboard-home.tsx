@@ -11,8 +11,7 @@ import CustomSelect, {
   SelectOption,
 } from '@/components/universal/custom-select';
 import { Arrow } from '@/components/icons/arrow';
-import { useCallback, useMemo, useRef, useState, useTransition } from 'react';
-import { getListingExpirationDate } from '@/lib/listing-expiration';
+import { useCallback, useRef, useTransition } from 'react';
 import { Building2 } from '@/components/icons/buildings';
 import ListingCard from '@/components/dashboard/listing-card';
 import { useMutation } from '@tanstack/react-query';
@@ -121,26 +120,20 @@ export default function DashboardHome({ listings, meta }: DashboardHomeProps) {
     { name: 'Pending Approval', value: 'PENDING_APPROVAL' },
   ];
 
-  const [sortStatus, setSortStatus] = useState<string>('ALL');
+  const sortStatus = searchParams.get('listing_state') ?? 'ALL';
 
-  const filteredListings = useMemo(() => {
-    if (sortStatus === 'ALL') return listings;
-
-    return listings.filter((item) => {
-      const expirationDate = getListingExpirationDate(item);
-      const isPastExpiration =
-        expirationDate && expirationDate.getTime() < Date.now();
-
-      const rawState = (
-        (item as any).effectiveState || item?.listing_state
-      )?.toUpperCase();
-
-      const currentItemState = isPastExpiration ? 'EXPIRED' : rawState;
-
-      if (!currentItemState) return false;
-      return currentItemState === sortStatus.toUpperCase();
+  const handleStatusChange = (status: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (status === 'ALL') {
+      params.delete('listing_state');
+    } else {
+      params.set('listing_state', status);
+    }
+    params.set('page', '1');
+    startTransition(() => {
+      router.push(`?${params.toString()}`);
     });
-  }, [listings, sortStatus]);
+  };
 
   function goToPage(page: number) {
     const params = new URLSearchParams(searchParams.toString());
@@ -191,12 +184,12 @@ export default function DashboardHome({ listings, meta }: DashboardHomeProps) {
             placeholder="Filter by status"
             options={statusOptions}
             value={sortStatus}
-            onChange={setSortStatus}
+            onChange={handleStatusChange}
             className="w-full md:w-72"
           />
         </div>
 
-        {filteredListings.length === 0 ? (
+        {listings.length === 0 ? (
           <div className="border-2 rounded-md flex flex-col gap-2 mt-30 px-18 py-8 items-center justify-center justify-self-center bg-background">
             <div className="p-6 rounded-full border bg-primary/10 border-primary">
               <Building2 width="40" height="40" className="text-primary" />
@@ -218,7 +211,7 @@ export default function DashboardHome({ listings, meta }: DashboardHomeProps) {
             </div>
 
             <div>
-              {filteredListings.map((listing) => (
+              {listings.map((listing) => (
                 <ListingCard
                   key={listing.id}
                   listing={listing}

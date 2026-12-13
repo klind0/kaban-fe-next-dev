@@ -17,8 +17,8 @@ export const FEATURED_LISTINGS_QUERY = `
 `;
 
 export const MY_LISTINGS_QUERY = `
-  query MyListings($page: Float, $limit: Float, $search: String) {
-    myListings(page: $page, limit: $limit, search: $search)
+  query MyListings($page: Float, $limit: Float, $search: String, $listing_state: String) {
+    myListings(page: $page, limit: $limit, search: $search, listing_state: $listing_state)
   }
 `;
 

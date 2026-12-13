@@ -269,7 +269,13 @@ export default function SearchResultsPage({ initialSearchTerm }: ResultsProps) {
     ]);
 
     // Query Execution Pipeline
-    const { data: searchData, isLoading, isFetching } = useQuery({
+    const {
+        data: searchData,
+        isError: searchFailed,
+        isLoading,
+        isFetching,
+        refetch,
+    } = useQuery({
         queryKey: [QUERY_KEY.PUBLIC_LISTINGS, filterPayload],
         queryFn: () =>
             gqlRequest<{ publicListings: IListingResponse }>(PUBLIC_LISTINGS_QUERY, {
@@ -425,7 +431,9 @@ export default function SearchResultsPage({ initialSearchTerm }: ResultsProps) {
                     {/* Floating Controls Row */}
                     <div className="flex flex-col gap-3 bg-card border border-border rounded-xl p-3.5 shadow-sm w-full mb-4 sm:flex-row sm:items-center sm:justify-between">
                         <span aria-live="polite" className="min-w-0 text-sm font-semibold text-gray-50">
-                            {isFetching
+                            {searchFailed && !isFetching
+                                ? 'Unable to load listings'
+                                : isFetching
                                 ? 'Searching listings...'
                                 : `${totalResults} ${totalResults === 1 ? 'Result' : 'Results'} Found`}
                             {!isFetching && totalPages > 1 && (
@@ -703,7 +711,22 @@ export default function SearchResultsPage({ initialSearchTerm }: ResultsProps) {
                     */}
                 </div>
 
-                {isLoading || isFetching ? (
+                {searchFailed && !isFetching ? (
+                    <div
+                        role="alert"
+                        className="py-16 text-center text-sm font-semibold text-gray-25 bg-card rounded-xl border border-border shadow-sm"
+                    >
+                        <p>We couldn&apos;t load listings. Please try again.</p>
+                        <Button
+                            type="button"
+                            variant="outline"
+                            className="mt-4"
+                            onClick={() => void refetch()}
+                        >
+                            Retry
+                        </Button>
+                    </div>
+                ) : isLoading || isFetching ? (
                     <SearchResultsSkeleton />
                 ) : listings.length === 0 ? (
                     <div className="py-16 text-center text-sm font-semibold text-gray-25 bg-card rounded-xl border border-border shadow-sm">

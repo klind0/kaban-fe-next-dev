@@ -7,8 +7,8 @@ import { redirect } from "next/navigation";
 
 const DEFAULT_META: IListingMeta = { total: 0, page: 1, limit: 10, totalPages: 0, search: '' };
 
-export default async function page({ searchParams }: { searchParams: Promise<{ page?: string; search?: string }> }) {
-  const { page: pageParam, search } = await searchParams;
+export default async function page({ searchParams }: { searchParams: Promise<{ page?: string; search?: string; listing_state?: string }> }) {
+  const { page: pageParam, search, listing_state } = await searchParams;
   const page = Math.max(1, Number(pageParam) || 1);
 
   let listings: IListing[] = [];
@@ -17,7 +17,12 @@ export default async function page({ searchParams }: { searchParams: Promise<{ p
   try {
     const data = await serverGqlRequest<{ myListings?: { data: IListing[]; meta: IListingMeta } }>(
       MY_LISTINGS_QUERY,
-      { page, limit: 10, search: search || undefined }
+      {
+        page,
+        limit: 10,
+        search: search || undefined,
+        listing_state: listing_state && listing_state !== 'ALL' ? listing_state : undefined,
+      }
     );
     
     // 🛠️ FIX 1: Add optional chaining (?.) to prevent crashing if data is undefined
